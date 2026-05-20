@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mediator Pattern | JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="logo" href="index.html#top" aria-label="Mediator Pattern">
+        <span>Паттерн медиатор, структурирование классов UI-диалогов</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="index.html#theory">Теория</a>
+        <a href="index.html#demo">Демо</a>
+        <a href="index.html#code">Код</a>
+        <a href="about.html">Обзор</a>
+        <a href="examples.html">Примеры</a>
+        <a href="chat-mediator.html">Чат-медиатор</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <p class="eyebrow">JavaScript / HTML / CSS</p>
+          <h1>Поведенческий паттерн Mediator</h1>
+          <p class="subtitle">Как UI-диалоги общаются без хаоса</p>
+          <p>Медиатор выносит правила взаимодействия компонентов в один объект. Поля формы, кнопки и чекбоксы перестают знать друг о друге, а интерфейс становится проще менять и тестировать.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#demo">Открыть демо</a>
+            <a class="secondary-link" href="chat-mediator.html">Пример с чатом</a>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="3D схема медиатора">
+          <div class="mediator-visual" aria-hidden="true">
+            <div class="visual-plane"></div>
+            <div class="visual-link one"></div>
+            <div class="visual-link two"></div>
+            <div class="visual-link three"></div>
+            <div class="visual-link four"></div>
+            <div class="visual-node main">Mediator</div>
+            <div class="visual-node input">Input</div>
+            <div class="visual-node button">Button</div>
+            <div class="visual-node checkbox">Checkbox</div>
+            <div class="visual-node logger">Logger</div>
+          </div>
+          <p class="visual-caption">Компоненты не связываются напрямую: все события проходят через центральный объект.</p>
+        </aside>
+      </div>
+    </section>
+    <section id="theory">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Теория</h2>
+            <p>Паттерн Mediator уменьшает связанность между объектами, когда много компонентов должны реагировать на действия друг друга.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="card definition-card">
+            <div class="card-icon">!</div>
+            <h3>Проблема</h3>
+            <p>UI-компоненты напрямую ссылаются друг на друга. Со временем обработчики событий превращаются в сеть зависимостей и хрупких условий.</p>
+          </article>
+          <article class="card definition-card">
+            <div class="card-icon">↔</div>
+            <h3>Решение</h3>
+            <p>Один объект-медиатор принимает события от компонентов и координирует все изменения состояния в интерфейсе.</p>
+          </article>
+          <article class="card definition-card">
+            <div class="card-icon">✓</div>
+            <h3>Результат</h3>
+            <p>Компоненты знают только медиатора. Логика взаимодействия сосредоточена в одном месте, а части формы легче переиспользовать.</p>
+          </article>
+        </div>
+
+        <div class="diagram-wrap" aria-label="UML диаграмма паттерна Mediator">
+          <svg class="uml-diagram" viewBox="0 0 1040 620" role="img">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#12233D"></path>
+              </marker>
+              <marker id="hollow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+                <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#12233D" stroke-width="1.4"></path>
+              </marker>
+            </defs>
+
+            <rect class="uml-box" x="80" y="58" width="240" height="116"></rect>
+            <rect class="uml-head" x="80" y="58" width="240" height="48" rx="8"></rect>
+            <text class="uml-small" x="200" y="80" text-anchor="middle">«Mediator»</text>
+            <text class="uml-title" x="200" y="99" text-anchor="middle">Mediator</text>
+            <line class="uml-line" x1="80" y1="106" x2="320" y2="106"></line>
+            <text class="uml-small" x="104" y="136">+ notify(sender, event)</text>
+
+            <rect class="uml-box" x="420" y="58" width="280" height="150"></rect>
+            <rect class="uml-head" x="420" y="58" width="280" height="48" rx="8"></rect>
+            <text class="uml-small" x="560" y="80" text-anchor="middle">«ConcreteMediator»</text>
+            <text class="uml-title" x="560" y="99" text-anchor="middle">RegistrationDialogMediator</text>
+            <line class="uml-line" x1="420" y1="106" x2="700" y2="106"></line>
+            <text class="uml-small" x="444" y="134">- components</text>
+            <text class="uml-small" x="444" y="158">+ register(name, component)</text>
+            <text class="uml-small" x="444" y="182">+ notify(sender, event, data)</text>
+
+            <rect class="uml-box" x="400" y="300" width="250" height="132"></rect>
+            <rect class="uml-head" x="400" y="300" width="250" height="48" rx="8"></rect>
+            <text class="uml-small" x="525" y="322" text-anchor="middle">«Component»</text>
+            <text class="uml-title" x="525" y="341" text-anchor="middle">Component</text>
+            <line class="uml-line" x1="400" y1="348" x2="650" y2="348"></line>
+            <text class="uml-small" x="424" y="376">- mediator</text>
+            <text class="uml-small" x="424" y="400">+ setMediator()</text>
+
+            <g>
+              <rect class="uml-box" x="72" y="500" width="160" height="64"></rect>
+              <text class="uml-title" x="152" y="537" text-anchor="middle">InputField</text>
+              <rect class="uml-box" x="278" y="500" width="160" height="64"></rect>
+              <text class="uml-title" x="358" y="537" text-anchor="middle">Checkbox</text>
+              <rect class="uml-box" x="484" y="500" width="160" height="64"></rect>
+              <text class="uml-title" x="564" y="537" text-anchor="middle">Button</text>
+              <rect class="uml-box" x="690" y="500" width="170" height="64"></rect>
+              <text class="uml-title" x="775" y="537" text-anchor="middle">Dropdown</text>
+            </g>
+
+            <path class="uml-line uml-dashed" marker-end="url(#hollow)" d="M420 132 L320 132"></path>
+            <text class="uml-small" x="345" y="118">Реализует</text>
+
+            <path class="uml-line" marker-end="url(#arrow)" d="M560 208 L560 300"></path>
+            <text class="uml-small" x="574" y="257">Содержит ссылки</text>
+
+            <path class="uml-line " marker-end="url(#hollow)" d="M152 500 C152 456 300 450 400 410"></path>
+            <path class="uml-line " marker-end="url(#hollow)" d="M358 500 C358 462 455 456 500 432"></path>
+            <path class="uml-line " marker-end="url(#hollow)" d="M564 500 C564 462 545 456 540 432"></path>
+            <path class="uml-line " marker-end="url(#hollow)" d="M775 500 C775 456 630 456 572 432"></path>
+            <text class="uml-small" x="750" y="458">Расширяет</text>
+
+            <path class="uml-line" marker-end="url(#arrow)" d="M700 126 C850 126 880 364 650 364"></path>
+            <text class="uml-small" x="830" y="240">Координирует</text>
+          </svg>
+        </div>
+
+        <div class="grid-4">
+          <article class="card role-card">
+            <div class="card-icon">M</div>
+            <h3>Mediator</h3>
+            <p>Задает общий протокол общения для компонентов. Обычно это один метод, который принимает отправителя, тип события и данные.</p>
+            <code>class Mediator {
+  notify(sender, event, data) {}
+}</code>
+          </article>
+          <article class="card role-card">
+            <div class="card-icon">C</div>
+            <h3>ConcreteMediator</h3>
+            <p>Хранит ссылки на участников диалога и содержит сценарии взаимодействия. Именно здесь живут правила формы, валидация и зависимые состояния.</p>
+            <code>class RegistrationDialogMediator
+  extends Mediator {}</code>
+          </article>
+          <article class="card role-card">
+            <div class="card-icon">B</div>
+            <h3>Colleague</h3>
+            <p>Базовый компонент знает только медиатора. Он отправляет события наверх, но не управляет другими компонентами напрямую.</p>
+            <code>class Component {
+  trigger(event, data) {}
+}</code>
+          </article>
+          <article class="card role-card">
+            <div class="card-icon">UI</div>
+            <h3>ConcreteColleague</h3>
+            <p>Конкретный элемент интерфейса: поле, чекбокс, кнопка или список. Он предоставляет методы вроде enable(), disable(), showError(), а медиатор вызывает их по правилам.</p>
+            <code>class PasswordField
+  extends Component {}</code>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Живое демо</h2>
+            <p>Одна и та же форма может работать через медиатор или через прямые зависимости. Переключатель сбрасывает состояние, чтобы разница была видна в логе событий.</p>
+          </div>
+        </div>
+
+        <div class="demo-toolbar">
+          <button id="modeToggle" class="mode-toggle" type="button">Режим: С медиатором</button>
+        </div>
+        <div id="warningBanner" class="warning-banner">⚠ Компоненты напрямую зависят друг от друга. Код становится хрупким.</div>
+
+        <div class="demo-grid">
+          <form id="registrationForm" class="demo-panel" novalidate>
+            <div class="panel-title">
+              <h3>Регистрация пользователя</h3>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="username">Имя пользователя</label>
+                <input id="username" name="username" type="text" autocomplete="name">
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email">
+                <div id="emailError" class="error" aria-live="polite"></div>
+              </div>
+
+              <div class="field">
+                <label for="password">Пароль</label>
+                <div class="password-wrap">
+                  <input id="password" name="password" type="password" autocomplete="new-password">
+                  <button id="passwordToggle" class="password-toggle" type="button">Показать</button>
+                </div>
+                <div id="passwordHint" class="hint" aria-live="polite"></div>
+                <div class="strength" aria-label="Индикатор сложности пароля">
+                  <div class="strength-track"><div id="strengthBar" class="strength-bar"></div></div>
+                  <div id="strengthText" class="strength-text">Сложность: не указано</div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="role">Роль</label>
+                <select id="role" name="role">
+                  <option value="">Выберите роль</option>
+                  <option value="admin">Администратор</option>
+                  <option value="moderator">Модератор</option>
+                  <option value="user">Пользователь</option>
+                  <option value="guest">Гость</option>
+                </select>
+              </div>
+
+              <fieldset class="checkbox-group">
+                <legend>Права доступа</legend>
+                <label class="checkbox-row" for="permRead"><input id="permRead" type="checkbox" value="read"> Чтение</label>
+                <label class="checkbox-row" for="permWrite"><input id="permWrite" type="checkbox" value="write"> Запись</label>
+                <label class="checkbox-row" for="permDelete"><input id="permDelete" type="checkbox" value="delete"> Удаление</label>
+                <label class="checkbox-row" for="permUsers"><input id="permUsers" type="checkbox" value="users"> Управление пользователями</label>
+              </fieldset>
+
+              <label class="checkbox-row" for="twoFactor"><input id="twoFactor" type="checkbox"> Двухфакторная аутентификация</label>
+
+              <div id="phoneFieldWrap" class="field phone-field">
+                <label for="phone">Номер телефона</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
+                <div id="phoneError" class="error" aria-live="polite"></div>
+              </div>
+
+              <button id="submitButton" class="submit-button" type="submit" disabled>Зарегистрировать</button>
+              <div id="submitStatus" class="submit-status" aria-live="polite">Заполните обязательные поля</div>
+            </div>
+          </form>
+
+          <aside class="demo-panel" aria-label="Лог событий медиатора">
+            <div class="panel-title">
+              <h3>Лог событий медиатора</h3>
+              <div class="log-head-actions">
+                <span id="logCount" class="badge">0</span>
+                <button id="clearLog" class="clear-log" type="button">Очистить лог</button>
+              </div>
+            </div>
+            <div id="eventLog" class="event-log" aria-live="polite"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Код</h2>
+            <p>Три взгляда на одну задачу: каркас классов, полноценная логика медиатора и вариант без паттерна.</p>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Примеры кода">
+          <button class="tab-button active" type="button" role="tab" aria-selected="true" data-tab="classes">Структура классов</button>
+          <button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="mediator">Реализация медиатора</button>
+          <button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="spaghetti">Без паттерна</button>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-panel active" id="tab-classes">
+            <pre><code class="language-js">// Интерфейс медиатора
+class Mediator {
+  notify(sender, event, data) {}
+}
+
+// Базовый класс компонента  
+class Component {
+  constructor(mediator) {
+    this.mediator = mediator;
+  }
+  trigger(event, data) {
+    this.mediator.notify(this, event, data);
+  }
+}
+
+// Конкретный медиатор
+class RegistrationDialogMediator extends Mediator {
+  constructor() {
+    super();
+    this.components = {};
+  }
+  register(name, component) {
+    this.components[name] = component;
+    component.mediator = this;
+  }
+  notify(sender, event, data) {
+    // Вся логика координации здесь
+    if (event === 'roleChanged') {
+      this.handleRoleChange(data.role);
+    }
+    if (event === 'passwordInput') {
+      this.handlePasswordStrength(data.value);
+    }
+    // ...
+  }
+}
+
+// Конкретные компоненты
+class RoleDropdown extends Component { ... }
+class PermissionCheckbox extends Component { ... }
+class PasswordField extends Component { ... }
+class SubmitButton extends Component { ... }</code></pre>
+          </div>
+
+          <div class="code-panel" id="tab-mediator">
+            <pre><code class="language-js">notify(sender, event, data = {}) {
+  const c = this.components;
+
+  if (event === 'roleChanged') {
+    // Роль управляет паролем и правами доступа из одного места
+    if (data.role === 'guest') {
+      c.password.disable();
+      c.password.clear();
+      c.password.showHint('Гостям не нужен пароль');
+      c.permissions.all().forEach(permission =&gt; {
+        permission.uncheck();
+        permission.disable();
+      });
+    }
+
+    if (data.role === 'admin') {
+      c.password.enable();
+      c.password.require();
+      c.password.hideHint();
+      c.permissions.all().forEach(permission =&gt; {
+        permission.enable();
+        permission.check();
+      });
+    }
+
+    if (data.role === 'moderator') {
+      c.password.enable();
+      c.permissions.enableOnly(['read', 'write']);
+    }
+
+    if (data.role === 'user') {
+      c.password.enable();
+      c.permissions.enableOnly(['read']);
+    }
+
+    this.validateForm();
+  }
+
+  if (event === 'permissionChanged') {
+    // Управление пользователями требует права на удаление
+    if (data.name === 'users' &amp;&amp; data.checked) {
+      c.permissions.get('delete').enable();
+      c.permissions.get('delete').check();
+    }
+    this.validateForm();
+  }
+
+  if (event === 'twoFactorChanged') {
+    // 2FA открывает дополнительное поле и отдельную валидацию
+    data.checked ? c.phone.show() : c.phone.hide();
+    this.validateForm();
+  }
+
+  if (event === 'emailInput') {
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.value);
+    valid || !data.value
+      ? c.email.hideError()
+      : c.email.showError('Введите корректный email');
+    this.validateForm();
+  }
+
+  if (event === 'passwordInput') {
+    // Индикатор сложности зависит только от значения поля
+    c.password.setStrength(this.calculateStrength(data.value));
+    this.validateForm();
+  }
+
+  if (event === 'phoneInput' || event === 'usernameInput') {
+    this.validateForm();
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-panel" id="tab-spaghetti">
+            <pre><code class="language-js">roleSelect.addEventListener('change', () =&gt; {
+  if (roleSelect.value === 'guest') {
+    //  RoleDropdown знает о PasswordField
+    passwordInput.disabled = true;
+    passwordInput.required = false;
+    passwordInput.value = '';
+    passwordHint.textContent = 'Гостям не нужен пароль';
+
+    //  RoleDropdown знает обо всех PermissionCheckbox
+    permissionCheckboxes.forEach(box =&gt; {
+      box.checked = false;
+      box.disabled = true;
+    });
+  } else if (roleSelect.value === 'admin') {
+    passwordInput.disabled = false;
+    passwordInput.required = true;
+    passwordHint.textContent = '';
+    permissionCheckboxes.forEach(box =&gt; {
+      box.disabled = false;
+      box.checked = true;
+    });
+  } else if (roleSelect.value === 'moderator') {
+    passwordInput.disabled = false;
+    readCheckbox.disabled = false;
+    writeCheckbox.disabled = false;
+    deleteCheckbox.disabled = true;
+    usersCheckbox.disabled = true;
+  } else if (roleSelect.value === 'user') {
+    passwordInput.disabled = false;
+    readCheckbox.disabled = false;
+    writeCheckbox.disabled = true;
+    deleteCheckbox.disabled = true;
+    usersCheckbox.disabled = true;
+  }
+
+  //  RoleDropdown также знает о SubmitButton
+  submitButton.disabled = !isFormValid();
+});
+
+usersCheckbox.addEventListener('change', () =&gt; {
+  //  PermissionCheckbox знает о другом PermissionCheckbox
+  if (usersCheckbox.checked) {
+    deleteCheckbox.disabled = false;
+    deleteCheckbox.checked = true;
+  }
+  submitButton.disabled = !isFormValid();
+});
+
+twoFactorCheckbox.addEventListener('change', () =&gt; {
+  //  TwoFactorCheckbox знает о PhoneField
+  phoneWrapper.style.display = twoFactorCheckbox.checked ? 'grid' : 'none';
+  submitButton.disabled = !isFormValid();
+});
+
+emailInput.addEventListener('input', () =&gt; {
+  //  EmailField знает об ошибках и кнопке отправки
+  emailError.textContent = isEmailValid(emailInput.value)
+    ? ''
+    : 'Введите корректный email';
+  submitButton.disabled = !isFormValid();
+});</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Примеры из практики</h2>
+            <p>Mediator встречается не только в учебных диаграммах. Он естественно появляется там, где много участников должны общаться через общий центр координации.</p>
+          </div>
+        </div>
+
+        <div class="examples-grid">
+          <article class="card example-card">
+            <div class="card-icon">✈</div>
+            <h3>Авиадиспетчер</h3>
+            <p>Самолеты не договариваются напрямую о посадке и взлете. Они передают информацию диспетчеру, а он координирует безопасный порядок действий.</p>
+          </article>
+          <article class="card example-card">
+            <div class="card-icon">💬</div>
+            <h3>Чат-приложение</h3>
+            <p>Пользователи отправляют сообщения в комнату, а не каждому участнику отдельно. Комната выступает медиатором: принимает событие и рассылает его адресатам.</p>
+          </article>
+          <article class="card example-card">
+            <div class="card-icon">E</div>
+            <h3>EventBus (Vue/React)</h3>
+            <p>Компоненты публикуют события, а общий посредник маршрутизирует их подписчикам. Это уменьшает количество прямых связей между частями интерфейса.</p>
+            <code>bus.on('user:save', validate);
+bus.on('user:save', updateList);
+bus.emit('user:save', user);
+bus.off('user:save', validate);
+bus.clear();</code>
+          </article>
+          <article class="card example-card">
+            <div class="card-icon">🖥</div>
+            <h3>GUI Фреймворки</h3>
+            <p>Диалоговые классы в MFC, Qt и похожих библиотеках часто координируют поля, кнопки и состояние окна. Это тот же принцип: компоненты сообщают о событии, а диалог решает, что менять.</p>
+          </article>
+        </div>
+        <div class="section-cta">
+          <a class="primary-link" href="examples.html">Смотреть расширенные примеры</a>
+          <a class="secondary-link" href="chat-mediator.html">Запустить чат-медиатор</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-title">Поведенческий паттерн Mediator</div>
+        <div>Курсовая работа</div>
+      </div>
+      <nav class="footer-links" aria-label="Навигация в подвале">
+        <a>Розабакиев Закир РПO7-23Р</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/mediator-core.js"></script>
+  <script src="js/registration-demo.js"></script>
+</body>
+</html>
